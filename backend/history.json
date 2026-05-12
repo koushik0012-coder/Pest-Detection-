@@ -1,0 +1,183 @@
+[
+  {
+    "farmer_id": "6d7b1842",
+    "crop": "groundnut",
+    "pest": "early_rust_1",
+    "confidence": 1.0,
+    "location": "kadapa",
+    "timestamp": "2025-09-22 20:50:59",
+    "sms_sent": true
+  },
+  {
+    "farmer_id": "211f6d1b",
+    "crop": "mango",
+    "pest": "die back",
+    "confidence": 0.9212239384651184,
+    "location": "kadapa",
+    "timestamp": "2025-09-22 20:51:55",
+    "sms_sent": true
+  },
+  {
+    "farmer_id": "81c2e3c7",
+    "crop": "mango",
+    "pest": "die back",
+    "confidence": 0.9995288848876953,
+    "location": "Anantapur",
+    "timestamp": "2025-09-22 21:13:23",
+    "sms_sent": true
+  },
+  {
+    "farmer_id": "9d623a1d",
+    "crop": "mango",
+    "pest": "die back",
+    "confidence": 0.9999417066574097,
+    "location": "tadipatri",
+    "timestamp": "2025-09-22 21:59:50",
+    "sms_sent": true,
+    "lat": 14.9069559,
+    "lng": 78.0097071
+  },
+  {
+    "farmer_id": "6ded6a09",
+    "crop": "mango",
+    "pest": "die back",
+    "confidence": 0.9926712512969971,
+    "location": "tadipatri",
+    "timestamp": "2025-09-22 22:12:39",
+    "sms_sent": true,
+    "lat": 14.9069559,
+    "lng": 78.0097071
+  },
+  {
+    "farmer_id": "8acbc19b",
+    "crop": "cotton",
+    "pest": "healthy",
+    "confidence": 0.45306387543678284,
+    "location": "ananthapur",
+    "timestamp": "2025-09-22 22:43:12",
+    "sms_sent": true,
+    "lat": 14.5491009,
+    "lng": 77.6567518
+  },
+  {
+    "farmer_id": "8acbc19b",
+    "crop": "cotton",
+    "pest": "healthy",
+    "confidence": 0.9377022981643677,
+    "location": "ananthapur",
+    "timestamp": "2025-09-22 22:43:27",
+    "sms_sent": true,
+    "lat": 14.5491009,
+    "lng": 77.6567518
+  },
+  {
+    "farmer_id": "8acbc19b",
+    "crop": "groundnut",
+    "pest": "early_rust_1",
+    "confidence": 0.9999229907989502,
+    "location": "ananthapur",
+    "timestamp": "2025-09-22 22:44:17",
+    "sms_sent": true,
+    "lat": 14.5491009,
+    "lng": 77.6567518
+  },
+  {
+    "farmer_id": "c7043d66",
+    "crop": "groundnut",
+    "pest": "early_rust_1",
+    "confidence": 1.0,
+    "location": "Anantapur",
+    "timestamp": "2025-09-23 00:20:31",
+    "sms_sent": true,
+    "lat": 14.72422,
+    "lng": 77.4306738
+  },
+  {
+    "farmer_id": "052900c4",
+    "crop": "groundnut",
+    "pest": "early_rust_1",
+    "confidence": 1.0,
+    "location": "Tadipatri",
+    "timestamp": "2025-09-23 00:27:33",
+    "sms_sent": true,
+    "lat": 14.9069559,
+    "lng": 78.0097071
+  },
+  {
+    "farmer_id": "a913dff5",
+    "crop": "mango",
+    "pest": "Gall Midge",
+    "confidence": 0.999983549118042,
+    "location": "Tadipatri",
+    "timestamp": "2025-09-23 00:30:03",
+    "sms_sent": true,
+    "lat": 14.9069559,
+    "lng": 78.0097071
+  },
+  {
+    "farmer_id": "a8579fa2",
+    "crop": "mango",
+    "pest": "Gall Midge",
+    "confidence": 0.9996004700660706,
+    "location": "Tadipatri",
+    "timestamp": "2025-09-23 21:07:50",
+    "sms_sent": true,
+    "lat": 14.9069559,
+    "lng": 78.0097071
+  },
+  {
+    "farmer_id": "bb7f0ebc",
+    "crop": "mango",
+    "pest": "Anthracnose",
+    "confidence": 0.9999983310699463,
+    "location": "Anantapur",
+    "timestamp": "2025-09-23 21:24:20",
+    "sms_sent": true,
+    "lat": 14.72422,
+    "lng": 77.4306738
+  },
+  {
+    "farmer_id": "c674ac0f",
+    "crop": "mango",
+    "pest": "Powdery Mildew",
+    "confidence": 1.0,
+    "location": "chittor",
+    "timestamp": "2025-09-26 11:19:12",
+    "sms_sent": false,
+    "lat": 13.2157247,
+    "lng": 79.1075866
+  },
+  {
+    "farmer_id": "c674ac0f",
+    "crop": "mango",
+    "pest": "Powdery Mildew",
+    "confidence": 1.0,
+    "location": "chittor",
+    "timestamp": "2025-09-26 11:24:53",
+    "sms_sent": false,
+    "lat": 13.2162432,
+    "lng": 79.1050786
+  },
+  {
+    "farmer_id": "ae22ee04",
+    "crop": "mango",
+    "pest": "Powdery Mildew",
+    "confidence": 0.9999639987945557,
+    "location": "chittor",
+    "timestamp": "2025-09-26 11:27:00",
+    "sms_sent": true,
+    "lat": 13.2162432,
+    "lng": 79.1050786
+  },
+  {
+    "farmer_id": "6125aabd",
+    "crop": "cotton",
+    "pest": "healthy",
+    "confidence": 0.6824167370796204,
+    "location": "chittor",
+    "timestamp": "2025-09-26 11:28:26",
+    "sms_sent": true,
+    "lat": 13.2157247,
+    "lng": 79.1075866
+  }
+]

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agriscan Dashboard</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Leaflet (map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* Reset & Global */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f6fa; color: #222; }
+
+    /* Header / Navbar */
+    header {
+      background: linear-gradient(90deg,#1f3a57,#274b6a);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    }
+    header h1 { font-size: 22px; letter-spacing: 0.6px; }
+    nav { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    nav i {
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 8px;
+      transition: all 0.22s ease;
+      color: rgba(255,255,255,0.9);
+    }
+    nav i:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+    nav i.active { background: #16a085; color: white; box-shadow: 0 4px 12px rgba(22,160,133,0.18); }
+
+    /* Layout */
+    main { padding: 22px; max-width: 1200px; margin: 0 auto; }
+
+    /* Section styling */
+    section { display: none; padding: 18px 6px; animation: fadeIn 0.36s ease-in-out; }
+    section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Forms & inputs */
+    form { margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
+    input[type="text"], input[type="file"], button, select {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid #d6dbe0; font-size: 14px;
+    }
+    button { background: #16a085; color: white; border: none; cursor: pointer; padding: 10px 14px; }
+    button:hover { background: #139477; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.04); }
+    th, td { border-bottom: 1px solid #eef1f4; padding: 10px 12px; text-align: left; font-size: 14px; }
+    th { background: #f7fafc; font-weight: 600; }
+    td.center { text-align: center; }
+    .success { color: #1b8a3e; font-weight: 600; }
+    .failed { color: #c0392b; font-weight: 600; }
+    .current-farmer { background: #e6fbf3; }
+
+    /* Knowledge Hub crops */
+    .crop-container { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+    .crop {
+      width: 220px; background: white; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 6px 18px rgba(8,20,40,0.04); cursor: pointer; transition: transform .22s;
+      text-align: center;
+    }
+    .crop:hover { transform: translateY(-6px); }
+    .crop img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .crop p { padding: 10px; font-weight: 700; }
+
+    /* Chart canvas */
+    canvas { max-width: 100%; background: white; padding: 12px; border-radius: 10px; box-shadow: 0 6px 14px rgba(0,0,0,0.04); }
+
+    /* Map */
+    #map { width: 100%; height: 520px; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.06); }
+
+    /* Small helpers */
+    .muted { color: #6b7280; font-size: 13px; }
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .crop { width: 48%; }
+      header h1 { font-size: 18px; }
+    }
+    @media (max-width: 560px) {
+      .crop { width: 100%; }
+      nav { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fa-solid fa-seedling"></i> Agriscan</h1>
+    <nav>
+      <i class="fas fa-user-plus active" title="Register Farmer" onclick="showSection('register')"></i>
+      <i class="fas fa-leaf" title="Predict Pest" onclick="showSection('predict')"></i>
+      <i class="fas fa-envelope" title="SMS Status" onclick="showSection('sms')"></i>
+      <i class="fas fa-history" title="History" onclick="showSection('history')"></i>
+      <i class="fas fa-book" title="Knowledge Hub" onclick="showSection('knowledge')"></i>
+      <i class="fas fa-user" title="Farmer Details" onclick="showSection('farmerDetails')"></i>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Register Farmer -->
+    <section id="register" class="active">
+      <h2>Register Farmer</h2>
+      <form id="registerForm">
+        <input type="text" id="name" placeholder="Name" required />
+        <input type="text" id="phone" placeholder="Phone (with country code, e.g., 91xxxxxxxxxx)" required />
+        <input type="text" id="location" placeholder="Location (village / mandal)" required />
+        <button type="submit">Register</button>
+      </form>
+      <p id="registerMsg" class="muted"></p>
+    </section>
+
+    <!-- 2. Predict Pest -->
+    <section id="predict">
+      <h2>Predict Pest</h2>
+      <form id="predictForm" enctype="multipart/form-data">
+        <input type="text" id="farmer_id" placeholder="Farmer ID" required />
+        <input type="file" id="file" name="file" accept="image/*" required />
+        <div class="row">
+          <button type="submit">Predict</button>
+          <div id="predictLoading" class="muted" style="display:none">Processing image...</div>
+        </div>
+      </form>
+
+      <div id="result" class="muted" style="white-space:pre-wrap"></div>
+
+      <h3 style="margin-top:18px">SMS Status for Location</h3>
+      <table id="smsTable">
+        <thead><tr><th>Farmer ID</th><th class="center">SMS Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 3. SMS Status (main) -->
+    <section id="sms">
+      <h2>SMS Status - All</h2>
+      <p class="muted">Shows SMS statuses for recent events (per location after prediction).</p>
+      <table id="smsTableMain">
+        <thead><tr><th>Farmer ID</th><th class="center">SMS Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- 4. History -->
+    <section id="history">
+      <h2>History</h2>
+      <div class="row">
+        <button onclick="loadHistory()">Load History</button>
+        <div class="muted">Click to refresh the full detection history</div>
+      </div>
+
+      <table id="historyTable">
+        <thead>
+          <tr>
+            <th>Farmer ID</th><th>Crop</th><th>Pest</th><th>Confidence</th>
+            <th>Location</th><th>Timestamp</th><th>SMS Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+   <!-- 5. Knowledge Hub -->
+<section id="knowledge">
+  <h2>Knowledge Hub</h2>
+  <p class="muted">Click a crop to view pest types and counts (from dataset.csv).</p>
+
+  <div class="crop-container">
+    <div class="crop" onclick="showCropInfo('cotton')">
+      <img src="image/cotton.png" alt="Cotton" />
+      <p>Cotton</p>
+    </div>
+
+    <div class="crop" onclick="showCropInfo('mango')">
+      <img src="image/mango.png" alt="Mango" />
+      <p>Mango</p>
+    </div>
+
+    <div class="crop" onclick="showCropInfo('groundnut')">
+      <img src="image/groundnut.png" alt="Groundnut" />
+      <p>Groundnut</p>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;">
+    <canvas id="cropChart" height="160"></canvas>
+  </div>
+
+  <div id="cropInfoTableContainer" style="margin-top:18px;">
+    <table id="cropInfoTable" style="width:100%; border-collapse: collapse; display:none;">
+      <thead>
+        <tr><th>Pest</th><th>Count</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+    <!-- 6. Farmer Details -->
+    <section id="farmerDetails">
+      <h2>Farmer Details</h2>
+      <div class="row" style="margin-bottom:10px">
+        <input type="text" id="searchFarmerId" placeholder="Enter Farmer ID" />
+        <button onclick="loadFarmerDetails()">Search</button>
+      </div>
+
+      <table id="farmerTable">
+        <thead><tr><th>Crop</th><th>Pest</th><th>Confidence</th><th>Location</th><th>Timestamp</th><th>SMS Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const API = "http://127.0.0.1:8000"; // adjust if your backend runs elsewhere
+    let cropChart = null;
+    let mapInstance = null;
+    let markersLayer = null;
+
+    /* Utility: Show a section and set active icon */
+    function showSection(id) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll("nav i").forEach(i => i.classList.remove("active"));
+      // find nav icon by title
+      const titleMap = {
+        register: "Register Farmer",
+        predict: "Predict Pest",
+        sms: "SMS Status",
+        history: "History",
+        knowledge: "Knowledge Hub",
+        farmerDetails: "Farmer Details"
+      };
+      const title = titleMap[id] || id;
+      const icon = Array.from(document.querySelectorAll("nav i")).find(el => el.title === title);
+      if (icon) icon.classList.add("active");
+    }
+
+    function capitalizeTitleFromId(id) {
+      return id;
+    }
+
+    /* ----------------- Registration ----------------- */
+    document.getElementById("registerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append("name", document.getElementById("name").value);
+      fd.append("phone", document.getElementById("phone").value);
+      fd.append("location", document.getElementById("location").value);
+      document.getElementById("registerMsg").innerText = "Registering...";
+      try {
+        const res = await fetch(`${API}/register_farmer`, { method: "POST", body: fd });
+        const data = await res.json();
+        document.getElementById("registerMsg").innerText = `✅ ${data.message} — ID: ${data.farmer_id}`;
+      } catch (err) {
+        document.getElementById("registerMsg").innerText = `Error: ${err}`;
+      }
+    };
+
+    /* ----------------- Predict ----------------- */
+    document.getElementById("predictForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      const farmerId = document.getElementById("farmer_id").value.trim();
+      const fileInput = document.getElementById("file");
+      if (!farmerId) { alert("Enter Farmer ID"); return; }
+      if (!fileInput.files[0]) { alert("Select an image"); return; }
+      fd.append("farmer_id", farmerId);
+      fd.append("file", fileInput.files[0]);
+      document.getElementById("predictLoading").style.display = "inline-block";
+      document.getElementById("result").innerText = "";
+      try {
+        const res = await fetch(`${API}/predict`, { method: "POST", body: fd });
+        const data = await res.json();
+        document.getElementById("predictLoading").style.display = "none";
+        if (data.error) {
+          document.getElementById("result").innerText = "⚠️ " + data.error;
+          return;
+        }
+        // Show nice formatted result with percent icon
+        document.getElementById("result").innerText =
+          `Crop: ${data.crop}\nPest: ${data.pest}\nConfidence: ${(data.confidence*100).toFixed(2)}%  (%)\nSMS to you: ${data.sms_sent_to_current_farmer ? "✅ Sent" : "❌ Failed"}`;
+
+        // populate per-location sms table (predict section)
+        const tbody = document.querySelector("#predict #smsTable tbody") || document.querySelector("#smsTable tbody");
+        if (tbody) tbody.innerHTML = "";
+        const smsMap = data.sms_sent_to_all_in_location || {};
+        for (const [fid, status] of Object.entries(smsMap)) {
+          const tr = document.createElement("tr");
+          if (fid === farmerId) tr.className = "current-farmer";
+          tr.innerHTML = `<td>${fid}</td><td class="center ${status ? 'success' : 'failed'}">${status ? '✅ Sent' : '❌ Failed'}</td>`;
+          tbody.appendChild(tr);
+        }
+      } catch (err) {
+        document.getElementById("predictLoading").style.display = "none";
+        document.getElementById("result").innerText = `Error: ${err}`;
+      }
+    };
+
+    /* ----------------- Load History ----------------- */
+    async function loadHistory() {
+      try {
+        const res = await fetch(`${API}/history`);
+        const data = await res.json();
+        const tbody = document.querySelector("#historyTable tbody");
+        tbody.innerHTML = "";
+        data.forEach(item => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${item.farmer_id}</td>
+                          <td>${item.crop}</td>
+                          <td>${item.pest}</td>
+                          <td>${(item.confidence*100).toFixed(2)}%</td>
+                          <td>${item.location}</td>
+                          <td>${item.timestamp}</td>
+                          <td class="center">${item.sms_sent ? '✅ Sent' : '❌ Failed'}</td>`;
+          tbody.appendChild(tr);
+        });
+
+        // Also populate SMS Status main table (latest per farmer)
+        populateSmsMainTable(data);
+      } catch (err) {
+        alert("Failed to load history: " + err);
+      }
+    }
+
+    function populateSmsMainTable(historyData) {
+      // Build map: farmer_id -> last sms_sent boolean
+      const lastMap = {};
+      historyData.forEach(rec => { lastMap[rec.farmer_id] = rec.sms_sent; });
+      const tbody = document.querySelector("#smsTableMain tbody");
+      tbody.innerHTML = "";
+      Object.entries(lastMap).forEach(([fid, status]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${fid}</td><td class="center ${status ? 'success' : 'failed'}">${status ? '✅ Sent' : '❌ Failed'}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+/* ----------------- Knowledge Hub: Crop Info Table from dataset.csv ----------------- */
+async function showCropInfo(crop) {
+  try {
+    // Fetch dataset CSV from backend
+    const res = await fetch(`${API}/dataset`);
+    const csvText = await res.text();
+
+    // Parse CSV
+    const lines = csvText.trim().split('\n');
+    const header = lines[0].split(',');
+    const cropIndex = header.indexOf('crop');
+    const pestIndex = header.indexOf('pest');
+
+    const pestsObj = {};
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',');
+      if (cols[cropIndex].toLowerCase() === crop.toLowerCase()) {
+        const pest = cols[pestIndex] || 'Unknown';
+        pestsObj[pest] = (pestsObj[pest] || 0) + 1;
+      }
+    }
+
+    // ===== Update Bar Chart =====
+    const labels = Object.keys(pestsObj);
+    const values = Object.values(pestsObj);
+
+    const ctx = document.getElementById('cropChart').getContext('2d');
+    if (cropChart) cropChart.destroy();
+    cropChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: `Pest counts for ${crop}`,
+          data: values,
+          backgroundColor: labels.map(() => 'rgba(46, 204, 113, 0.85)')
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+
+    // ===== Update Table =====
+    const table = document.getElementById('cropInfoTable');
+    const tbody = table.querySelector('tbody');
+    tbody.innerHTML = "";
+
+    if (labels.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="2" class="muted">No pest data found for ${crop}</td></tr>`;
+    } else {
+      for (const [pest, count] of Object.entries(pestsObj)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${pest}</td><td>${count}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    table.style.display = 'table';
+
+  } catch (err) {
+    alert("Failed to load crop info: " + err);
+  }
+}
+
+    /* ----------------- Farmer Details ----------------- */
+    async function loadFarmerDetails() {
+      const fid = document.getElementById("searchFarmerId").value.trim();
+      if (!fid) { alert("Enter Farmer ID"); return; }
+      try {
+        const res = await fetch(`${API}/farmer_details?farmer_id=${encodeURIComponent(fid)}`);
+        const data = await res.json();
+        const tbody = document.querySelector("#farmerTable tbody");
+        tbody.innerHTML = "";
+        if (!data || data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="muted">No records found for farmer ID ${fid}</td></tr>`;
+          return;
+        }
+        data.forEach(item => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${item.crop}</td>
+                          <td>${item.pest}</td>
+                          <td>${(item.confidence*100).toFixed(2)}%</td>
+                          <td>${item.location}</td>
+                          <td>${item.timestamp}</td>
+                          <td class="center">${item.sms_sent ? '✅ Sent' : '❌ Failed'}</td>`;
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        alert("Failed to fetch farmer details: " + err);
+      }
+    }
+
+    /* ----------------- Initialize defaults ----------------- */
+    // bind nav icon clicks to ensure correct active state for explicit showSection calls
+    document.querySelectorAll('nav i[title]').forEach(icon => {
+      icon.addEventListener('click', (ev) => {
+        // icons with special openOutbreakMap handled separately by its inline onclick
+        const title = icon.title;
+        // map name -> section id
+        const mapTitleToSection = {
+          "Register Farmer": "register",
+          "Predict Pest": "predict",
+          "SMS Status": "sms",
+          "History": "history",
+          "Knowledge Hub": "knowledge",
+          "Farmer Details": "farmerDetails"
+        };
+        const sectionId = mapTitleToSection[title];
+        if (sectionId) showSection(sectionId);
+      });
+    });
+
+    // initial data load for history to populate SMS table
+    loadHistory();
+  </script>
+</body>
+</html>
